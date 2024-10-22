@@ -1,11 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { AlbumService } from '../services/album.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LabelService } from '../services/label.service';
-import { ArtistService } from '../services/artist.service';
 import { ArtistStateService } from '../states/artist-state.service';
+import { LabelStateService } from '../states/label-state-service';
+import { AlbumStateService } from '../states/album-state.service';
 
 @Component({
   selector: 'app-create-album',
@@ -31,8 +30,8 @@ export class CreateAlbumComponent implements OnInit {
   albumId: number | null = null;
 
   constructor(
-    private albumService: AlbumService,
-    private labelService: LabelService,
+    private albumStateService: AlbumStateService,
+    private labelStateService: LabelStateService,
     private artistStateService: ArtistStateService,
     private route: ActivatedRoute,
     private router: Router
@@ -50,10 +49,10 @@ export class CreateAlbumComponent implements OnInit {
   }
 
   loadLabels(): void {
-    this.labelService.getLabels().subscribe((data) => {
+    this.labelStateService.labels$.subscribe((data) => {
       this.labels = data;
-      console.log('Labels:', this.labels);
     });
+    this.labelStateService.loadLabels();
   }
 
   loadArtists(): void {
@@ -64,8 +63,7 @@ export class CreateAlbumComponent implements OnInit {
   }
 
   loadAlbum(id: number): void {
-    this.albumService.getAlbum(id).subscribe((album) => {
-      this.labelService;
+    this.albumStateService.getAlbum(id).subscribe((album) => {
       this.newAlbum = album;
     });
   }
@@ -93,10 +91,8 @@ export class CreateAlbumComponent implements OnInit {
   }
 
   saveNewLabel(): void {
-    this.labelService.createLabel(this.newLabel).subscribe((label) => {
-      this.labels.push(label);
-      this.newAlbum.label = label.id;
-      this.newLabel = { name: '', location: '' }; // Nollställ värdena
+    this.labelStateService.addLabel(this.newLabel).subscribe((label) => {
+      this.newAlbum.label = label;
       this.closeModal('addLabelModal');
     });
   }
@@ -138,17 +134,19 @@ export class CreateAlbumComponent implements OnInit {
     }
 
     if (this.albumId) {
-      this.albumService.updateAlbum(this.albumId, this.newAlbum).subscribe({
-        next: (album) => {
-          console.log('Album updated successfully:', album);
-          this.router.navigate(['/albums']);
-        },
-        error: (error) => {
-          console.error('Error updating album:', error);
-        },
-      });
+      this.albumStateService
+        .updateAlbum(this.albumId, this.newAlbum)
+        .subscribe({
+          next: (album) => {
+            console.log('Album updated successfully:', album);
+            this.router.navigate(['/albums']);
+          },
+          error: (error) => {
+            console.error('Error updating album:', error);
+          },
+        });
     } else {
-      this.albumService.createAlbum(this.newAlbum).subscribe({
+      this.albumStateService.addAlbum(this.newAlbum).subscribe({
         next: (album) => {
           console.log('Album created successfully:', album);
           this.router.navigate(['/albums']);
