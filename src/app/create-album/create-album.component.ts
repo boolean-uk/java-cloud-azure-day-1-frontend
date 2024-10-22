@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { AlbumService } from '../services/album.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LabelService } from '../services/label.service';
 import { ArtistService } from '../services/artist.service';
+import { ArtistStateService } from '../states/artist-state.service';
 
 @Component({
   selector: 'app-create-album',
@@ -19,7 +20,7 @@ export class CreateAlbumComponent implements OnInit {
     year: '',
     genre: '',
     numberOfTracks: 0,
-    label: 0,
+    label: { id: 0, name: '', location: '' },
     artists: [],
   };
   newArtistId: number | null = null;
@@ -27,28 +28,45 @@ export class CreateAlbumComponent implements OnInit {
   newLabel: any = { name: '', location: '' };
   labels: any[] = [];
   artists: any[] = [];
+  albumId: number | null = null;
 
   constructor(
     private albumService: AlbumService,
     private labelService: LabelService,
-    private artistService: ArtistService,
+    private artistStateService: ArtistStateService,
+    private route: ActivatedRoute,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.loadLabels();
     this.loadArtists();
+    this.route.params.subscribe((params) => {
+      if (params['id']) {
+        this.albumId = +params['id'];
+        this.loadAlbum(this.albumId);
+      }
+    });
   }
 
   loadLabels(): void {
     this.labelService.getLabels().subscribe((data) => {
       this.labels = data;
+      console.log('Labels:', this.labels);
     });
   }
 
   loadArtists(): void {
-    this.artistService.getArtists().subscribe((data) => {
+    this.artistStateService.artists$.subscribe((data) => {
       this.artists = data;
+    });
+    this.artistStateService.loadArtists();
+  }
+
+  loadAlbum(id: number): void {
+    this.albumService.getAlbum(id).subscribe((album) => {
+      this.labelService;
+      this.newAlbum = album;
     });
   }
 
@@ -68,8 +86,7 @@ export class CreateAlbumComponent implements OnInit {
   }
 
   saveNewArtist(): void {
-    this.artistService.createArtist(this.newArtist).subscribe((artist) => {
-      this.artists.push(artist);
+    this.artistStateService.addArtist(this.newArtist).subscribe((artist) => {
       this.newArtistId = artist.id;
       this.closeModal('addArtistModal');
     });
@@ -120,9 +137,27 @@ export class CreateAlbumComponent implements OnInit {
       return;
     }
 
-    this.albumService.createAlbum(this.newAlbum).subscribe((album) => {
-      this.router.navigate(['/albums']);
-    });
+    if (this.albumId) {
+      this.albumService.updateAlbum(this.albumId, this.newAlbum).subscribe({
+        next: (album) => {
+          console.log('Album updated successfully:', album);
+          this.router.navigate(['/albums']);
+        },
+        error: (error) => {
+          console.error('Error updating album:', error);
+        },
+      });
+    } else {
+      this.albumService.createAlbum(this.newAlbum).subscribe({
+        next: (album) => {
+          console.log('Album created successfully:', album);
+          this.router.navigate(['/albums']);
+        },
+        error: (error) => {
+          console.error('Error creating album:', error);
+        },
+      });
+    }
   }
 
   addArtist(): void {
@@ -144,7 +179,14 @@ export class CreateAlbumComponent implements OnInit {
   }
 
   getArtistName(artistId: number): string {
-    const artist = this.artists.find((a) => a.id === artistId);
+    const artist = this.artists.find((a) => {
+      return a.id.toString() === artistId.toString();
+    });
+
     return artist ? `${artist.firstName} ${artist.lastName}` : 'Unknown Artist';
+  }
+
+  getButtonString(): string {
+    return this.albumId ? 'Update Album' : 'Create Album';
   }
 }
