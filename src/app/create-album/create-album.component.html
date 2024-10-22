@@ -48,7 +48,12 @@
     <div class="form-group">
       <label for="label">Label:</label>
       <div class="label-input-group">
-        <select id="label" [(ngModel)]="newAlbum.label" name="label" required>
+        <select
+          id="label"
+          [(ngModel)]="newAlbum.label.id"
+          name="label"
+          required
+        >
           <option *ngFor="let label of labels" [value]="label.id">
             {{ label.name }}
           </option>
@@ -159,6 +164,6 @@
       </ul>
     </div>
 
-    <button type="submit" class="btn">Add Album</button>
+    <button type="submit" class="btn">{{ getButtonString() }}</button>
   </form>
 </div>
