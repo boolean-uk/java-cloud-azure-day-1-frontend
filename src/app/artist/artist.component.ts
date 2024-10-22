@@ -19,6 +19,5 @@ export class ArtistComponent implements OnInit {
     this.artistStateService.artists$.subscribe((data) => {
       this.artists = data;
     });
-    this.artistStateService.loadArtists();
   }
 }

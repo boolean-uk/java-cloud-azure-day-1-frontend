@@ -26,7 +26,6 @@ export class AlbumComponent implements OnInit {
     this.albumStateService.albums$.subscribe((data) => {
       this.albums = data;
     });
-    this.albumStateService.loadAlbums();
   }
 
   navigateToCreate(): void {

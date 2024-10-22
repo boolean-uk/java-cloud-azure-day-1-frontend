@@ -18,6 +18,5 @@ export class LabelComponent {
     this.labelStateService.labels$.subscribe((data) => {
       this.labels = data;
     });
-    this.labelStateService.loadLabels();
   }
 }
