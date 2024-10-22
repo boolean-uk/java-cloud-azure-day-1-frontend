@@ -14,5 +14,5 @@ export const appConfig: ApplicationConfig = {
 
 export const environment = {
   production: false,
-  apiUrl: 'https://simon-lars-fredriksson-music-app.azurewebsites.net',
+  apiUrl: 'http://20.240.160.197:4000',
 };
