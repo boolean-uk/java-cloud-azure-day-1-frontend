@@ -28,6 +28,7 @@ export class CreateAlbumComponent implements OnInit {
   labels: any[] = [];
   artists: any[] = [];
   albumId: number | null = null;
+  loading: boolean = false;
 
   constructor(
     private albumStateService: AlbumStateService,
@@ -68,9 +69,19 @@ export class CreateAlbumComponent implements OnInit {
     });
   }
 
+  get labelId(): number {
+    return this.newAlbum.label.id;
+  }
+
+  set labelId(value: number) {
+    const label = this.labels.find((l) => l.id.toString() === value.toString());
+    this.newAlbum.label = label ? label : { id: value, name: '', location: '' };
+  }
+
   openModal(elementId: string): void {
     const modal = document.getElementById(elementId);
     this.newArtist = { firstName: '', lastName: '' }; // Reset the form
+    this.newLabel = { name: '', location: '' }; // Reset the form
     if (modal) {
       modal.style.display = 'block';
     }
@@ -112,7 +123,8 @@ export class CreateAlbumComponent implements OnInit {
     }
     if (
       this.newAlbum.numberOfTracks === null ||
-      this.newAlbum.numberOfTracks === undefined
+      this.newAlbum.numberOfTracks === undefined ||
+      this.newAlbum.numberOfTracks < 1
     ) {
       alert('Please enter the number of tracks.');
       return false;
@@ -133,6 +145,8 @@ export class CreateAlbumComponent implements OnInit {
       return;
     }
 
+    this.loading = true;
+
     if (this.albumId) {
       this.albumStateService
         .updateAlbum(this.albumId, this.newAlbum)
@@ -144,6 +158,9 @@ export class CreateAlbumComponent implements OnInit {
           error: (error) => {
             console.error('Error updating album:', error);
           },
+          complete: () => {
+            this.loading = false;
+          },
         });
     } else {
       this.albumStateService.addAlbum(this.newAlbum).subscribe({
@@ -153,6 +170,9 @@ export class CreateAlbumComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error creating album:', error);
+        },
+        complete: () => {
+          this.loading = false;
         },
       });
     }
