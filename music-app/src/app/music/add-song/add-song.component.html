@@ -1,0 +1,21 @@
+<h2>Add a song</h2>
+
+<label id="song-form-error" for="song-form" style="display: none">Something went wrong. Are you sure that's the correct spelling?</label>
+
+<form id="song-form" [formGroup]="addSongForm" (submit)="addSong()">
+  <label for="song-title">Title</label><br>
+  <input type="text" id="song-title" formControlName="title"><br>
+  <label for="song-album">Album</label><br>
+  <select id="song-album" formControlName="album">
+    @for (album of albums | async; track album.id) {
+      <option [value]="album.title" >{{album.title}}</option>
+    }
+  </select><br>
+  <label for="song-artist">Artist</label><br>
+  <select id="song-artist" formControlName="artist">
+    @for (artist of artists | async; track artist.id) {
+      <option [value]="artist.name">{{artist.name}}</option>
+    }
+    </select><br>
+  <button class="add-btn" type="submit">Add</button>
+</form>
