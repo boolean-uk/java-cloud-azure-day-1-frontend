@@ -1,0 +1,10 @@
+
+
+<ng-container *ngFor="let manager of managers | async">
+    <app-manager-item [manager]="manager">
+      
+    </app-manager-item>
+  </ng-container>
+
+
+  <app-add></app-add>
