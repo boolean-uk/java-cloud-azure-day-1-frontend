@@ -1,11 +1,8 @@
-
 import { useState, useEffect } from 'react'
 import UsersList from './components/UsersList'
 
 function UsersSection() {
-
-  const url = "https://boolean-uk-api-server.fly.dev/magnusgit1/contact"
-
+  const url = "http://localhost:4000/users"
   const [data, setData] = useState([])
 
   useEffect(() => {

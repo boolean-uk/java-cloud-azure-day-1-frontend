@@ -1,5 +1,5 @@
 
-import './Art.css'
+import './Game.css'
 
 function PublicationHistoryList({ history }) {
 
